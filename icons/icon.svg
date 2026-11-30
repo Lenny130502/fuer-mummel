@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#F3E7D3"/>
+    </radialGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#D23A30"/>
+      <stop offset="1" stop-color="#8E1D17"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="205" fill="none" stroke="#2F5D46" stroke-width="5" stroke-dasharray="3 15" stroke-linecap="round" opacity=".45"/>
+  <path d="M256 418 C 200 372, 96 306, 96 210 C 96 152, 140 110, 194 110 C 226 110, 246 128, 256 148 C 266 128, 286 110, 318 110 C 372 110, 416 152, 416 210 C 416 306, 312 372, 256 418 Z" fill="url(#heart)"/>
+  <path d="M150 180 C 158 150, 182 136, 206 138" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="12" stroke-linecap="round"/>
+  <text x="256" y="292" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="500" font-size="132" fill="#FFF6E5">24</text>
+  <path d="M256 52 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z" fill="#D9A441"/>
+</svg>

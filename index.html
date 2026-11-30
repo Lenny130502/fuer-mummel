@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Für Mummel</title>
+  <meta name="description" content="24 Gründe, warum du meine Frau wirst">
+  <meta name="theme-color" content="#FBF6EE">
+
+  <!-- iOS Home-Bildschirm -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Für Mummel">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preload" href="fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Startscreen vor dem 1.12. -->
+  <section id="intro" class="intro" hidden>
+    <div class="intro-inner">
+      <p class="intro-kicker">für meine Mummel</p>
+      <h1 class="intro-title">24 Gründe, warum du meine Frau wirst</h1>
+      <p class="intro-lead">Das erste Türchen öffnet sich in</p>
+      <div class="countdown" role="timer" aria-live="off">
+        <div class="cd-unit"><span id="cd-days">0</span><small>Tage</small></div>
+        <div class="cd-unit"><span id="cd-hours">00</span><small>Std</small></div>
+        <div class="cd-unit"><span id="cd-mins">00</span><small>Min</small></div>
+        <div class="cd-unit"><span id="cd-secs">00</span><small>Sek</small></div>
+      </div>
+      <p class="intro-note">Ein bisschen musst du noch warten 🤍</p>
+      <button id="peek" class="peek" type="button">Schon mal reinschauen</button>
+    </div>
+  </section>
+
+  <main id="app" class="app">
+    <header class="header">
+      <span class="ornament" aria-hidden="true">✦</span>
+      <h1 class="title">24 Gründe, warum du meine&nbsp;Frau&nbsp;wirst</h1>
+      <p class="subtitle">für meine Mummel</p>
+      <p id="status" class="status"></p>
+    </header>
+
+    <div id="grid" class="grid" aria-label="Adventskalender"></div>
+
+    <footer class="footer">in Liebe, dein Huschel</footer>
+  </main>
+
+  <!-- Karte mit dem Grund -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="card" role="dialog" aria-modal="true" aria-labelledby="card-num">
+      <button class="card-close" type="button" data-close aria-label="Schließen">×</button>
+      <p class="card-kicker">Grund Nr.</p>
+      <p id="card-num" class="card-num">1</p>
+      <p id="card-text" class="card-text"></p>
+      <p id="card-extra" class="card-extra" hidden></p>
+      <span class="card-heart" aria-hidden="true">♥</span>
+    </article>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="fx" class="fx" aria-hidden="true"></div>
+  <div id="testbar" class="testbar" hidden></div>
+
+  <script src="reasons.js"></script>
+  <script src="calendar-logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

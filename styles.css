@@ -1,0 +1,648 @@
+/* ---------- Schriften (lokal, damit es offline funktioniert) ---------- */
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("fonts/fraunces-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/caveat.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("fonts/nunito.woff2") format("woff2");
+}
+
+:root {
+  --cream: #FBF6EE;
+  --cream-2: #F3E7D3;
+  --cream-3: #EADBC2;
+  --red: #B3261E;
+  --red-dark: #8E1D17;
+  --green: #2F5D46;
+  --green-dark: #234836;
+  --ink: #2A2522;
+  --ink-soft: #6B5F57;
+  --gold: #D9A441;
+  --gap: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: "Nunito", -apple-system, system-ui, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+button { font: inherit; color: inherit; touch-action: manipulation; }
+
+[hidden] { display: none !important; }
+
+/* ---------- Schnee ---------- */
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- Layout ---------- */
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 0 auto;
+  padding:
+    calc(var(--safe-top) + 22px)
+    calc(var(--safe-right) + 16px)
+    calc(var(--safe-bottom) + 28px)
+    calc(var(--safe-left) + 16px);
+}
+
+.header { text-align: center; margin-bottom: 22px; }
+
+.ornament {
+  display: block;
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(25px, 7.4vw, 32px);
+  line-height: 1.12;
+  margin: 0 auto;
+  max-width: 13em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.subtitle {
+  font-family: "Caveat", cursive;
+  font-size: 27px;
+  color: var(--red);
+  margin: 4px 0 0;
+  transform: rotate(-2deg);
+}
+
+.status {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin: 10px 0 0;
+  min-height: 1.2em;
+}
+
+.footer {
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-size: 22px;
+  color: var(--ink-soft);
+  margin-top: 26px;
+}
+
+/* ---------- Kalender-Raster ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: calc((min(100vw, 520px) - var(--safe-left) - var(--safe-right) - 44px - 3 * var(--gap)) / 4);
+  gap: var(--gap);
+  padding: 12px;
+  margin: 0 -6px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255,255,255,.7), transparent 40%),
+    var(--cream-2);
+  box-shadow: inset 0 0 0 1.5px rgba(42,37,34,.06), 0 10px 30px -18px rgba(42,37,34,.35);
+}
+
+/* ---------- Türchen ---------- */
+.door {
+  --r: 14px;
+  --face: var(--red);
+  --face-2: var(--red-dark);
+  --num: var(--cream);
+  position: relative;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  cursor: pointer;
+  perspective: 700px;
+  /* Blick genau auf die Scharnierseite: das offene Türchen bleibt schmal */
+  perspective-origin: left center;
+  outline: none;
+  z-index: 2;
+}
+/* Geöffnete Türchen liegen unter den geschlossenen, damit sie nichts verdecken */
+.door.is-open { z-index: 1; }
+
+.door:focus-visible .door-leaf { box-shadow: 0 0 0 3px var(--gold); }
+
+/* Rückseite = Inneres hinter dem Türchen */
+.door-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  background:
+    radial-gradient(circle at 50% 40%, #fff 0%, var(--cream) 60%, var(--cream-3) 100%);
+  box-shadow: inset 0 3px 10px rgba(42,37,34,.25);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.back-heart {
+  color: var(--red);
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .4s .45s, transform .6s .45s cubic-bezier(.3,1.6,.5,1);
+}
+.door.is-open .back-heart { opacity: 1; transform: scale(1); }
+.back-num {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity .4s .5s;
+}
+.door.is-open .back-num { opacity: 1; }
+
+/* Das eigentliche Türchen, klappt nach links auf */
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(.2,.75,.25,1);
+  will-change: transform;
+}
+/* Nur so weit aufklappen, dass der Flügel schmal in der Fuge zwischen den Türchen liegt */
+.door.is-open .door-leaf { transform: rotateY(-84deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.face-front {
+  background-color: var(--face);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,255,255,.14),
+    inset 0 -6px 12px rgba(0,0,0,.12),
+    0 3px 8px -3px rgba(42,37,34,.45);
+  display: grid;
+  place-items: center;
+}
+.face-back {
+  transform: rotateY(180deg);
+  background: var(--face-2);
+}
+
+.door-num {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--num);
+  text-shadow: 0 1px 0 rgba(0,0,0,.12);
+}
+
+.door-lock {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 13px;
+  height: 13px;
+  color: var(--num);
+  opacity: .55;
+}
+.door:not(.is-locked) .door-lock { display: none; }
+
+/* Heute: sanftes Leuchten */
+.door.is-today:not(.is-open) .face-front {
+  animation: glow 2.4s ease-in-out infinite;
+}
+.door.is-today:not(.is-open)::after {
+  content: "heute";
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 99px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  z-index: 3;
+  pointer-events: none;
+}
+@keyframes glow {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2), 0 0 0 0 rgba(217,164,65,.0), 0 3px 8px -3px rgba(42,37,34,.45); transform: scale(1); }
+  50%      { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 0 0 5px rgba(217,164,65,.45), 0 0 22px 4px rgba(217,164,65,.5); transform: scale(1.035); }
+}
+
+.door:active:not(.is-open) .door-leaf { transform: scale(.96); transition-duration: .12s; }
+.door.is-shake .door-leaf { animation: shake .45s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-1.5deg); }
+  40% { transform: translateX(4px) rotate(1.5deg); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ---------- Farben ---------- */
+.tone-red   { --face: var(--red);   --face-2: var(--red-dark);   --num: var(--cream); }
+.tone-green { --face: var(--green); --face-2: var(--green-dark); --num: var(--cream); }
+.tone-cream { --face: #FFFBF4;      --face-2: var(--cream-3);    --num: var(--red); }
+.tone-cream .face-front { box-shadow: inset 0 0 0 1.5px rgba(179,38,30,.35), inset 0 -6px 12px rgba(0,0,0,.05), 0 3px 8px -3px rgba(42,37,34,.35); }
+.tone-sand  { --face: #E9D6B5;      --face-2: #D2BC96;           --num: var(--green); }
+
+/* Muster */
+.pat-stripes .face-front {
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.09) 0 6px, transparent 6px 14px);
+}
+.pat-dots .face-front {
+  background-image: radial-gradient(rgba(255,255,255,.18) 1.4px, transparent 1.6px);
+  background-size: 11px 11px;
+}
+.tone-cream.pat-dots .face-front {
+  background-image: radial-gradient(rgba(179,38,30,.16) 1.4px, transparent 1.6px);
+}
+.pat-frame .face-front::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: calc(var(--r) - 4px);
+  border: 1.5px dashed rgba(255,255,255,.35);
+}
+.tone-cream.pat-frame .face-front::before { border-color: rgba(47,93,70,.35); }
+
+/* ---------- Formen ---------- */
+.shape-round  { --r: 16px; }
+.shape-circle { --r: 50%; }
+.shape-arch   { --r: 50% 50% 12px 12px / 45% 45% 12px 12px; }
+.shape-tall-arch { --r: 50% 50% 12px 12px / 25% 25% 12px 12px; }
+.shape-leaf   { --r: 24px 5px 24px 5px; }
+.shape-pill   { --r: 999px; }
+.shape-soft   { --r: 8px; }
+
+/* ---------- Türchen 24 ---------- */
+.door-24 { --r: 22px; }
+.door-24 .face-front {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.22), transparent 45%),
+    linear-gradient(160deg, #C8322A, var(--red-dark));
+  box-shadow:
+    inset 0 0 0 3px var(--gold),
+    inset 0 0 0 7px rgba(255,255,255,.12),
+    0 10px 22px -8px rgba(142,29,23,.6);
+}
+.door-24 .face-front::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(217,164,65,.7);
+}
+.door-24 .door-num { font-size: 72px; color: #FFF6E5; }
+.door-24 .door-star {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold);
+  font-size: 18px;
+}
+.door-24 .door-ribbon {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-size: 20px;
+  color: #FFE7B8;
+}
+.door-24 .door-lock { width: 16px; height: 16px; right: 14px; bottom: 14px; }
+.door-24 .back-heart { font-size: 54px; }
+
+/* ---------- Karte ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top) + 20px) 22px calc(var(--safe-bottom) + 20px);
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(42,37,34,.38);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade-in .35s ease both;
+}
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 34px 26px 30px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 15% 0%, #fff 0%, transparent 55%),
+    var(--cream);
+  box-shadow: 0 30px 60px -20px rgba(42,37,34,.55), inset 0 0 0 1.5px rgba(179,38,30,.15);
+  animation: card-in .55s cubic-bezier(.2,1.25,.35,1) both;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 15px;
+  border: 1.5px dashed rgba(179,38,30,.22);
+  pointer-events: none;
+}
+.modal.is-closing .card { animation: card-out .25s ease both; }
+.modal.is-closing .modal-backdrop { animation: fade-out .25s ease both; }
+
+.card-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+  z-index: 2;
+}
+.card-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.card-num {
+  margin: 2px 0 10px;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 58px;
+  line-height: 1;
+  color: var(--red);
+}
+.card-text {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-size: 31px;
+  line-height: 1.18;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.card-extra {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1.5px dashed rgba(47,93,70,.3);
+  font-family: "Caveat", cursive;
+  font-size: 27px;
+  line-height: 1.2;
+  color: var(--red);
+}
+.card-heart {
+  display: block;
+  margin-top: 14px;
+  color: var(--red);
+  font-size: 18px;
+}
+.card.is-final { box-shadow: 0 30px 60px -20px rgba(42,37,34,.55), inset 0 0 0 3px var(--gold); }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(30px) scale(.85) rotate(-2deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes card-out { to { opacity: 0; transform: translateY(16px) scale(.94); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 26px);
+  z-index: 30;
+  max-width: calc(100vw - 40px);
+  padding: 13px 20px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  box-shadow: 0 12px 30px -10px rgba(0,0,0,.45);
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition: opacity .3s, transform .4s cubic-bezier(.2,1.3,.4,1);
+  pointer-events: none;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Effekte ---------- */
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1;
+  will-change: transform, opacity;
+}
+
+/* ---------- Startscreen / Countdown ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255,255,255,.85), transparent 60%),
+    rgba(251,246,238,.92);
+  text-align: center;
+  animation: fade-in .5s ease both;
+}
+.intro.is-leaving { animation: fade-out .4s ease both; }
+.intro-inner { max-width: 360px; }
+.intro-kicker {
+  font-family: "Caveat", cursive;
+  font-size: 28px;
+  color: var(--red);
+  margin: 0 0 6px;
+  transform: rotate(-2deg);
+}
+.intro-title {
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1.12;
+  margin: 0 0 28px;
+  text-wrap: balance;
+}
+.intro-lead {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin: 0 0 12px;
+}
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.cd-unit {
+  background: var(--red);
+  color: var(--cream);
+  border-radius: 16px;
+  padding: 12px 4px 8px;
+  box-shadow: inset 0 -5px 10px rgba(0,0,0,.14), 0 6px 14px -8px rgba(142,29,23,.7);
+}
+.cd-unit:nth-child(even) { background: var(--green); box-shadow: inset 0 -5px 10px rgba(0,0,0,.14), 0 6px 14px -8px rgba(35,72,54,.7); }
+.cd-unit span {
+  display: block;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-size: 34px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cd-unit small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .8;
+}
+.intro-note {
+  font-family: "Caveat", cursive;
+  font-size: 25px;
+  margin: 22px 0 18px;
+}
+.peek {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(42,37,34,.2);
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+/* ---------- Testmodus ---------- */
+.testbar {
+  position: fixed;
+  left: calc(var(--safe-left) + 10px);
+  bottom: calc(var(--safe-bottom) + 10px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 99px;
+  background: rgba(42,37,34,.85);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.testbar button {
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 10px;
+  background: var(--gold);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ---------- Weniger Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .door-leaf { transition-duration: .01s; }
+  .door.is-today:not(.is-open) .face-front {
+    animation: none;
+    box-shadow: 0 0 0 4px rgba(217,164,65,.55), 0 3px 8px -3px rgba(42,37,34,.45);
+  }
+  .card, .modal-backdrop, .intro { animation-duration: .01s; }
+  .door.is-shake .door-leaf { animation: none; }
+}
